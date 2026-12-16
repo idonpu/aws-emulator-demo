@@ -13,7 +13,8 @@ graph TD
     subgraph Docker["Docker (docker-compose)"]
         B["awscli コンテナ"]
         C["aws-emulator コンテナ"]
-        V[("emulator-data ボリューム")]
+        V[("emulator-data ボリューム"<br>~/.aws/emulator/9297/
+config・credentials・ca.pem)]
     end
 
     B -->|"HTTPS 127.0.0.1:9297"| C

@@ -1,0 +1,32 @@
+services:
+  aws-emulator:
+    build: ./emulator
+    command: ["-p", "9297"]
+    network_mode: "service:awscli"
+    environment:
+      EMULATOR_TELEMETRY: "off"
+    mem_limit: 2g
+    memswap_limit: 2g
+    volumes:
+      - emulator-data:/home/emulator/.aws/emulator
+
+  awscli:
+    build: ./awscli
+    command: ["sleep", "infinity"]
+    ports:
+      - "127.0.0.1:9297:9297"
+    environment:
+      AWS_ENDPOINT_URL: https://127.0.0.1:9297
+      AWS_SHARED_CREDENTIALS_FILE: /home/emulator/.aws/emulator/9297/emulator_credentials
+      AWS_CONFIG_FILE: /home/emulator/.aws/emulator/9297/config
+      AWS_CA_BUNDLE: /home/emulator/.aws/emulator/9297/ca.pem
+      AWS_EC2_METADATA_DISABLED: true
+      AWS_DISABLE_HOST_PREFIX_INJECTION: true
+      AWS_REGION: us-east-1
+      AWS_DEFAULT_REGION: us-east-1
+    volumes:
+      - ..:/workspace                              # プロジェクトルート(.devcontainerの1つ上)
+      - emulator-data:/home/emulator/.aws/emulator:ro
+
+volumes:
+  emulator-data:

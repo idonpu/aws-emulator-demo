@@ -60,12 +60,14 @@ aws s3 rb s3://test-bucket
 # S3作成(AWS SDK)
 python3 test_s3.py
 aws s3 ls
-aws s3 rm s3://test-bucket/hello.txt
 aws s3 rb s3://test-bucket
 ```
 
 ## 後片付け
 ```bash
+# ディレクトリ移動
+cd .devcontainer
+
 # コンテナ停止、ボリューム、イメージ削除
 docker compose down -v --rmi all
 

@@ -3,7 +3,6 @@
   "dockerComposeFile": "docker-compose.yml",
   "service": "awscli",
   "workspaceFolder": "/workspace",
-  "shutdownAction": "stopCompose",
   "remoteUser": "developer",
   "updateRemoteUserUID": false
 }

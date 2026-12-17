@@ -3,23 +3,32 @@ AWS Emulatorを単体のコンテナとして動作させ、別のコンテナ�
 
 ## 構成概要
 
-- `awscliコンテナ` は `network_mode: "service:aws-emulator"` で`aws-emulator コンテナ`とネットワークを共有するため、`https://127.0.0.1:9297` で接続できます。
-- エミュレータが起動時に生成する証明書・認証情報は、共有ボリューム `emulator-data` 経由で `awscli` から読み取ります(`:ro`)。
-
 ```mermaid
 graph TD
-    A["ホストマシン"] -->|"Dev Containers で接続"| B
+    Host["ホストマシン<br/>(VS Code)"] -->|"Dev Containers で接続"| CLI
 
-    subgraph Docker["Docker (docker-compose)"]
-        B["awscli コンテナ"]
-        C["aws-emulator コンテナ"]
-        V[("emulator-data ボリューム<br/>~/.aws/emulator/9297/<br/>config・credentials・ca.pem")]
+    subgraph Docker["Docker Compose"]
+        subgraph CLI["awscli コンテナ"]
+            AWS["aws CLI"]
+            SOCAT["socat<br/>127.0.0.1:9297 を中継"]
+            AWS -->|"HTTPS 127.0.0.1:9297"| SOCAT
+        end
+
+        EMU["aws-emulator コンテナ<br/>:9297"]
+        VOL[("emulator-data ボリューム<br/>/home/emulator/.aws/emulator/9297/<br/>config・emulator_credentials・ca.pem")]
+
+        SOCAT -->|"TCP aws-emulator:9297"| EMU
+        EMU -->|"書き込み (rw)"| VOL
+        VOL -.->|"読み取り専用 (ro)"| AWS
     end
-
-    B -->|"HTTPS 127.0.0.1:9297"| C
-    C -->|"書き込み"| V
-    V -->|"読み取り専用"| B
 ```
+
+| サービス | 役割 |
+|---|---|
+| `awscli` | AWS CLIを実行するコンテナ。Dev Containersで開く対象。socatでエミュレータへ中継する |
+| `aws-emulator` | AWS Emulator本体。ポート9297で待ち受け、証明書や認証情報をボリュームに生成する |
+| `emulator-data` | エミュレータが生成した証明書・認証情報・設定の共有ボリューム。`awscli` 側は読み取り専用 |
+
 
 ## ディレクトリ構成
  
@@ -36,7 +45,7 @@ aws-emulator-demo/
 └── README.md
 ```
 
-## 検証方法
+## 使い方
 
 ### Dev Container起動
 1. VS Code でこのフォルダを開く
@@ -64,12 +73,17 @@ aws s3 rb s3://test-bucket
 ```
 
 ## 後片付け
+
+### Dev Container停止
+1. コマンドパレットから `Dev Containers: Reopen Folder Locally` を実行
+
+### コンテナ削除
 ```bash
 # ディレクトリ移動
 cd .devcontainer
 
 # コンテナ停止、ボリューム、イメージ削除
-docker compose down -v --rmi all
+docker compose -p aws-emulator-demo_devcontainer down -v --rmi all
 
 # ビルドキャッシュ削除
 docker builder prune -a

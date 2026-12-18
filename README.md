@@ -32,7 +32,7 @@ graph TD
 
 ## ディレクトリ構成
  
-```
+```bash
 aws-emulator-demo/
 ├── .devcontainer/
 │   ├── devcontainer.json
@@ -67,9 +67,7 @@ aws s3 rm s3://test-bucket/hello.txt
 aws s3 rb s3://test-bucket
 
 # S3作成(AWS SDK)
-python3 test_s3.py
-aws s3 ls
-aws s3 rb s3://test-bucket
+python3.11 test_s3.py
 ```
 
 ## 後片付け
